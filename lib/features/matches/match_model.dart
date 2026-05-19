@@ -22,4 +22,24 @@ class MatchModel {
 
     return teamB;
   }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'teamA': teamA,
+      'teamB': teamB,
+      'scoreA': scoreA,
+      'scoreB': scoreB,
+      'finished': finished,
+    };
+  }
+
+  factory MatchModel.fromMap(Map<String, dynamic> map) {
+    return MatchModel(
+      teamA: map['teamA'],
+      teamB: map['teamB'],
+      scoreA: map['scoreA'],
+      scoreB: map['scoreB'],
+      finished: map['finished'],
+    );
+  }
 }

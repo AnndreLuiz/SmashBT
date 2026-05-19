@@ -37,4 +37,28 @@ class TournamentModel {
       finished: finished ?? this.finished,
     );
   }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'name': name,
+      'type': type,
+      'category': category,
+      'players': players,
+      'finished': finished,
+      'matches': matches.map((match) => match.toMap()).toList(),
+    };
+  }
+
+  factory TournamentModel.fromMap(Map<String, dynamic> map) {
+    return TournamentModel(
+      name: map['name'],
+      type: map['type'],
+      category: map['category'],
+      players: List<String>.from(map['players']),
+      finished: map['finished'],
+      matches: (map['matches'] as List)
+          .map((item) => MatchModel.fromMap(item))
+          .toList(),
+    );
+  }
 }

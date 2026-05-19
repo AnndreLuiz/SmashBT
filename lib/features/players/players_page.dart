@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smashbt/services/app_data.dart';
 import 'player_model.dart';
+import '../../services/storage_service.dart';
 
 class PlayersPage extends StatefulWidget {
   const PlayersPage({super.key});
@@ -16,6 +17,30 @@ class _PlayersPageState extends State<PlayersPage> {
   final searchController = TextEditingController();
 
   int? editingIndex;
+
+  @override
+  void initState() {
+    super.initState();
+
+    loadPlayers();
+  }
+
+  Future<void> savePlayers() async {
+    await StorageService.saveList(
+      'players',
+      players.map((player) => player.toMap()).toList(),
+    );
+  }
+
+  Future<void> loadPlayers() async {
+    final data = await StorageService.getList('players');
+
+    players.clear();
+
+    players.addAll(data.map((item) => PlayerModel.fromMap(item)));
+
+    setState(() {});
+  }
 
   void addOrEditPlayer() {
     if (nameController.text.isEmpty || categoryController.text.isEmpty) {
@@ -42,6 +67,7 @@ class _PlayersPageState extends State<PlayersPage> {
         );
       });
     }
+    savePlayers();
 
     nameController.clear();
     categoryController.clear();
@@ -64,6 +90,7 @@ class _PlayersPageState extends State<PlayersPage> {
     setState(() {
       players.remove(player);
     });
+    savePlayers();
   }
 
   List<PlayerModel> get filteredPlayers {

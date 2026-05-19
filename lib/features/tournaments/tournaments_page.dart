@@ -3,6 +3,7 @@ import 'package:smashbt/features/matches/match_model.dart';
 import '../../services/app_data.dart';
 import '../../core/widgets/bracket_match_card.dart';
 import 'tournament_model.dart';
+import '../../services/storage_service.dart';
 
 class TournamentsPage extends StatefulWidget {
   const TournamentsPage({super.key});
@@ -12,7 +13,33 @@ class TournamentsPage extends StatefulWidget {
 }
 
 class _TournamentsPageState extends State<TournamentsPage> {
-  final List<TournamentModel> tournaments = [];
+  @override
+  void initState() {
+    super.initState();
+
+    loadTournaments();
+  }
+
+  Future<void> loadTournaments() async {
+    final data = await StorageService.getList('tournaments');
+
+    AppData.tournaments.clear();
+
+    AppData.tournaments.addAll(
+      data.map((item) => TournamentModel.fromMap(item)),
+    );
+
+    setState(() {});
+  }
+
+  Future<void> saveTournaments() async {
+    await StorageService.saveList(
+      'tournaments',
+      AppData.tournaments.map((tournament) => tournament.toMap()).toList(),
+    );
+  }
+
+  final tournaments = AppData.tournaments;
 
   final availablePlayers = AppData.players;
 
@@ -46,12 +73,16 @@ class _TournamentsPageState extends State<TournamentsPage> {
 
     nameController.clear();
     categoryController.clear();
+
+    saveTournaments();
   }
 
   void deleteTournament(int index) {
     setState(() {
       tournaments.removeAt(index);
     });
+
+    saveTournaments();
   }
 
   void addPlayerToTournament(int tournamentIndex, String playerName) {
@@ -95,6 +126,8 @@ class _TournamentsPageState extends State<TournamentsPage> {
         matches: generatedMatches,
       );
     });
+
+    saveTournaments();
   }
 
   void updateScore(
@@ -116,6 +149,8 @@ class _TournamentsPageState extends State<TournamentsPage> {
         matches: updatedMatches,
       );
     });
+
+    saveTournaments();
   }
 
   void generateNextPhase(int tournamentIndex) {
@@ -142,6 +177,8 @@ class _TournamentsPageState extends State<TournamentsPage> {
     setState(() {
       tournaments[tournamentIndex] = tournament.copyWith(matches: nextMatches);
     });
+
+    saveTournaments();
   }
 
   @override

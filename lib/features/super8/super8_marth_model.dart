@@ -1,25 +1,25 @@
 class Super8MatchModel {
-  final String playerA;
-  final String playerB;
+  final String player1;
 
-  int scoreA;
-  int scoreB;
+  final String player2;
+
+  final String player3;
+
+  final String player4;
+
+  int teamAScore;
+
+  int teamBScore;
 
   bool finished;
 
   Super8MatchModel({
-    required this.playerA,
-    required this.playerB,
-    this.scoreA = 0,
-    this.scoreB = 0,
+    required this.player1,
+    required this.player2,
+    required this.player3,
+    required this.player4,
+    this.teamAScore = 0,
+    this.teamBScore = 0,
     this.finished = false,
   });
-
-  String get winner {
-    if (scoreA > scoreB) {
-      return playerA;
-    }
-
-    return playerB;
-  }
 }
